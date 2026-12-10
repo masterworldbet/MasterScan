@@ -19,6 +19,7 @@
     .preview p, .preview button { margin-top: 8px; overflow-wrap: anywhere; }
     .admin a { color: var(--accent); }
     .admin header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: start; }
+    #adminActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     [hidden] { display: none !important; }
     @media (max-width: 700px) { .editor { grid-template-columns: 1fr; } .admin .preview { position: static; } }
   </style>
@@ -26,8 +27,12 @@
 <body>
   <main class="panel admin">
     <header>
-      <div><h1>ตั้งค่าหน้า MasterScan</h1><p><a href="./">เปิดหน้าสแกน</a></p></div>
-      <button id="signOut" class="secondary" type="button" hidden>ออกจากระบบ</button>
+      <div><h1>ตั้งค่าหน้า MasterScan</h1></div>
+      <div id="adminActions" hidden>
+        <a href="./" target="_blank" rel="noopener">เปิดหน้าสแกนในแท็บใหม่ ↗</a>
+        <button id="changePassword" class="secondary" type="button" aria-controls="passwordPanel" aria-expanded="false">เปลี่ยนรหัสผ่าน</button>
+        <button id="signOut" class="secondary" type="button">ออกจากระบบ</button>
+      </div>
     </header>
     <form id="login">
       <label for="email">อีเมลผู้ดูแล</label>
@@ -36,6 +41,20 @@
       <input id="password" type="password" autocomplete="current-password" required>
       <p style="margin-top: 14px"><button type="submit">เข้าสู่ระบบ</button></p>
     </form>
+    <section id="passwordPanel" hidden>
+      <form id="passwordForm">
+        <fieldset>
+          <legend>เปลี่ยนรหัสผ่าน</legend>
+          <label for="currentPassword">รหัสผ่านปัจจุบัน</label>
+          <input id="currentPassword" type="password" autocomplete="current-password" required>
+          <label for="newPassword">รหัสผ่านใหม่</label>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+          <label for="confirmPassword">ยืนยันรหัสผ่านใหม่</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+        </fieldset>
+        <button type="submit">บันทึกรหัสผ่านใหม่</button>
+      </form>
+    </section>
     <p class="message" id="message" role="status"></p>
     <div id="editor" class="editor" hidden>
       <form id="settingsForm"><div id="fields"></div><button type="submit">บันทึกหน้าเว็บ</button></form>
@@ -45,7 +64,7 @@
       </aside>
     </div>
   </main>
-  <script src="./settings.js?v=12" defer></script>
-  <script src="./admin.js?v=12" defer></script>
+  <script src="./settings.js?v=14" defer></script>
+  <script src="./admin.js?v=14" defer></script>
 </body>
 </html>

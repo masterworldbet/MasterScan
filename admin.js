@@ -11,7 +11,9 @@ const settingsForm = get("settingsForm");
 const message = get("message");
 const signOut = get("signOut");
 const controls = {};
-let accessToken = "";
+let adminEmail = "";
+const passwordPanel = get("passwordPanel");
+const passwordForm = get("passwordForm");
 
 for (const [title, fields] of groups) {
   const fieldset = document.createElement("fieldset");
@@ -66,18 +68,47 @@ function showPreview() {
 }
 
 function clearSession() {
-  accessToken = "";
-  rememberAdminSession("");
+  adminEmail = "";
   login.reset();
   login.hidden = false;
   editor.hidden = true;
-  signOut.hidden = true;
+  get("adminActions").hidden = true;
+  passwordPanel.hidden = true;
+  passwordForm.reset();
 }
-signOut.addEventListener("click", () => {
+
+async function showEditor(user) {
+  if (user?.app_metadata?.masterscan_admin !== true) throw new Error("บัญชีนี้ไม่มีสิทธิ์แก้หน้า MasterScan");
+  const settings = await loadSettings({ strict: true });
+  for (const [key, input] of Object.entries(controls)) {
+    if (input.type === "checkbox") input.checked = settings[key];
+    else input.value = settings[key];
+  }
+  adminEmail = user.email;
+  login.reset();
+  login.hidden = true;
+  editor.hidden = false;
+  get("adminActions").hidden = false;
+  message.textContent = "";
+  showPreview();
+}
+
+signOut.addEventListener("click", async () => {
+  const token = readAdminSession()?.access_token;
+  storeAdminSession(null);
   clearSession();
   message.textContent = "ออกจากระบบแล้ว";
+  if (token) await authRequest("logout?scope=local", {method:"POST", token}).catch(() => {});
+});
+
+window.addEventListener("storage", event => {
+  if (event.key === adminSessionKey && !event.newValue) clearSession();
 });
 settingsForm.addEventListener("input", showPreview);
+
+async function signIn(email, password) {
+  return authRequest("token?grant_type=password", { method: "POST", body: { email, password } });
+}
 
 login.addEventListener("submit", async event => {
   event.preventDefault();
@@ -85,34 +116,70 @@ login.addEventListener("submit", async event => {
   submit.disabled = true;
   message.textContent = "กำลังเข้าสู่ระบบ…";
   try {
-    const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: get("email").value.trim(), password: get("password").value })
-    });
-    if (!response.ok) throw new Error("เข้าสู่ระบบไม่ได้ กรุณาตรวจอีเมลและรหัสผ่าน");
-    const session = await response.json();
-    if (session.user?.app_metadata?.masterscan_admin !== true) throw new Error("บัญชีนี้ไม่มีสิทธิ์แก้หน้า MasterScan");
-    const settings = await loadSettings({ strict: true });
-    for (const [key, input] of Object.entries(controls)) {
-      if (input.type === "checkbox") input.checked = settings[key];
-      else input.value = settings[key];
-    }
-    accessToken = session.access_token;
-    rememberAdminSession(accessToken);
-    login.reset();
-    login.hidden = true;
-    editor.hidden = false;
-    signOut.hidden = false;
-    message.textContent = "";
-    showPreview();
+    const session = await signIn(get("email").value.trim(), get("password").value);
+    await showEditor(session.user);
+    storeAdminSession(session);
   } catch (error) {
-    message.textContent = error.message;
+    message.textContent = error.status ? "เข้าสู่ระบบไม่ได้ กรุณาตรวจอีเมลและรหัสผ่าน" : error.message;
   } finally {
     get("password").value = "";
     submit.disabled = false;
   }
 });
+
+get("changePassword").addEventListener("click", () => {
+  passwordPanel.hidden = !passwordPanel.hidden;
+  get("changePassword").setAttribute("aria-expanded", String(!passwordPanel.hidden));
+  if (passwordPanel.hidden) passwordForm.reset();
+  else get("currentPassword").focus();
+});
+
+passwordForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const newPassword = get("newPassword").value;
+  if (newPassword !== get("confirmPassword").value) {
+    message.textContent = "รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน";
+    return;
+  }
+  const submit = passwordForm.querySelector("button");
+  submit.disabled = true;
+  signOut.disabled = true;
+  let verified = false;
+  try {
+    const session = await signIn(adminEmail, get("currentPassword").value);
+    if (session.user?.app_metadata?.masterscan_admin !== true) throw new Error("สิทธิ์ผู้ดูแลหมดอายุ");
+    verified = true;
+    await authRequest("user", { method: "PUT", token: session.access_token, body: { password: newPassword } });
+    storeAdminSession(session);
+    passwordForm.reset();
+    passwordPanel.hidden = true;
+    get("changePassword").setAttribute("aria-expanded", "false");
+    message.textContent = "เปลี่ยนรหัสผ่านแล้ว";
+  } catch (error) {
+    message.textContent = verified
+      ? "เปลี่ยนรหัสผ่านไม่ได้ ลองรหัสใหม่ที่ยาวขึ้นและไม่ซ้ำรหัสเดิม"
+      : "ยืนยันรหัสผ่านปัจจุบันไม่ได้ กรุณาลองอีกครั้ง";
+  } finally {
+    submit.disabled = false;
+    signOut.disabled = false;
+  }
+});
+
+async function restoreAdmin() {
+  if (!readAdminSession()) return;
+  login.hidden = true;
+  message.textContent = "กำลังตรวจสอบเซสชัน…";
+  try {
+    const token = await getAdminToken();
+    if (!token) throw new Error("กรุณาเข้าสู่ระบบใหม่");
+    await showEditor(await authRequest("user", { token }));
+  } catch {
+    clearSession();
+    message.textContent = "เปิดเซสชันเดิมไม่ได้ กรุณาเข้าสู่ระบบใหม่";
+  }
+}
+
+restoreAdmin();
 
 settingsForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -121,6 +188,8 @@ settingsForm.addEventListener("submit", async event => {
   signOut.disabled = true;
   message.textContent = "กำลังบันทึก…";
   try {
+    const accessToken = await getAdminToken();
+    if (!accessToken) throw new Error("กรุณาเข้าสู่ระบบใหม่");
     const response = await fetch(settingsEndpoint, {
       method: "PATCH",
       headers: {
@@ -132,6 +201,7 @@ settingsForm.addEventListener("submit", async event => {
       body: JSON.stringify({ content: formSettings() })
     });
     if (response.status === 401) {
+      storeAdminSession(null);
       clearSession();
       throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่");
     }

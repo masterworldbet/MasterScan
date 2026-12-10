@@ -170,14 +170,9 @@ let pageScanCount = 0;
 
 async function isSignedInAdmin() {
   try {
-    const token = sessionStorage.getItem(adminSessionKey);
+    const token = await getAdminToken();
     if (!token) return false;
-    const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token },
-      signal: AbortSignal.timeout(5000)
-    });
-    if (!response.ok) return false;
-    const user = await response.json();
+    const user = await authRequest("user", { token });
     return user.app_metadata?.masterscan_admin === true;
   } catch {
     return false;
@@ -257,6 +252,7 @@ form.addEventListener("submit", async (event) => {
       <section class="result">
         <h2>${escapeHtml(settings.resultTitle)}</h2>
         <p class="domain-line">${escapeHtml(record.domain)}</p>
+        <p class="scan-source">✓ โหลดผลจำลองจากฐานข้อมูลสำเร็จ</p>
         <dl class="result-grid">
           ${resultItem(currentSettings.statusLabel, record.user_status)}
           ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}

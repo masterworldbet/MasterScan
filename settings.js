@@ -52,13 +52,55 @@ async function loadSettings({ strict = false } = {}) {
   return validateSettings(legacy.value, remote.value);
 }
 
-const adminSessionKey = "masterscan.admin-session";
+const adminSessionKey = "masterscan.admin-session.v2";
 
-function rememberAdminSession(token) {
-  try {
-    if (token) sessionStorage.setItem(adminSessionKey, token);
-    else sessionStorage.removeItem(adminSessionKey);
-  } catch {
-    // The current admin form can still operate with its in-memory session.
+async function authRequest(path, { method = "GET", token, body } = {}) {
+  const headers = { apikey: SUPABASE_PUBLISHABLE_KEY };
+  if (token) headers.Authorization = "Bearer " + token;
+  if (body) headers["Content-Type"] = "application/json";
+  const response = await fetch(SUPABASE_URL + "/auth/v1/" + path, {
+    method, headers, body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) {
+    const error = new Error("Supabase Auth request failed");
+    error.status = response.status;
+    error.code = (await response.json().catch(() => ({}))).error_code;
+    throw error;
   }
+  return response.status === 204 ? null : response.json();
+}
+
+function readAdminSession() {
+  try { return JSON.parse(localStorage.getItem(adminSessionKey)); }
+  catch { return null; }
+}
+
+function storeAdminSession(session) {
+  if (!session) localStorage.removeItem(adminSessionKey);
+  else localStorage.setItem(adminSessionKey, JSON.stringify({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+    expires_at: session.expires_at || Math.floor(Date.now() / 1000) + session.expires_in
+  }));
+}
+
+async function getAdminToken() {
+  const refreshIfNeeded = async () => {
+    const session = readAdminSession();
+    if (!session?.refresh_token) return "";
+    if (session.expires_at > Date.now() / 1000 + 30) return session.access_token;
+    try {
+      const renewed = await authRequest("token?grant_type=refresh_token", {
+        method: "POST", body: { refresh_token: session.refresh_token }
+      });
+      if (readAdminSession()?.refresh_token !== session.refresh_token) return "";
+      storeAdminSession(renewed);
+      return renewed.access_token;
+    } catch (error) {
+      if ([400, 401, 403].includes(error.status) && readAdminSession()?.refresh_token === session.refresh_token) storeAdminSession(null);
+      throw error;
+    }
+  };
+  return navigator.locks ? navigator.locks.request(adminSessionKey, refreshIfNeeded) : refreshIfNeeded();
 }

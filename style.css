@@ -193,3 +193,19 @@ button:disabled { opacity: .65; cursor: wait; }
     transition: none !important;
   }
 }
+
+.scan-console .scan-source { color: #9bdfb8; font-size: 13px; margin-top: 8px; }
+.scan-console .scan-state { position: relative; overflow: hidden; padding: 16px; border: 1px solid #32654d; border-radius: 10px; }
+.scan-console .scan-state::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, #59ffad15 50%, transparent 65%);
+  animation: scan-pass 2.6s ease-in-out infinite;
+}
+.scan-console .result-item { animation: terminal-reveal .4s ease-out both; }
+.scan-console .result-item:nth-child(2) { animation-delay: .05s; }
+.scan-console .result-item:nth-child(3) { animation-delay: .10s; }
+.scan-console .result-item:nth-child(4) { animation-delay: .15s; }
+@keyframes scan-pass { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
