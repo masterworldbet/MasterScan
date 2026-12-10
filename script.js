@@ -155,7 +155,7 @@ async function showFeatured(event) {
     const record = await lookupFromSupabase("https://www.masterworldbet.com");
     if (!record) throw new Error("NO_RECORD");
     details.innerHTML = `<dl class="result-grid">
-      ${resultItem(currentSettings.statusLabel, record.user_status === "LOCK" ? "⛔ LOCK · ล็อก (จำลอง)" : record.user_status, { locked: record.user_status === "LOCK" })}
+      ${resultItem(currentSettings.statusLabel, record.user_status === "LOCK" ? "⛔ LOCK · ล็อก" : record.user_status, { locked: record.user_status === "LOCK" })}
       ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
     </dl>`;
   } catch (error) {
