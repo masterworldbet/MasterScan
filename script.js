@@ -1,7 +1,5 @@
 const DURATION = 10;
 
-const SUPABASE_URL = "https://iigudldfeithwpsazgof.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jovHpI7xXf5BsEU4HksHbg_25WI_3hP";
 
 const input = document.getElementById("website");
 const form = document.getElementById("scanForm");
@@ -110,31 +108,16 @@ function resultItem(label, value) {
   return `<div class="result-item"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
 }
 
-const defaultSettings = {
-  "subtitle": "ดูข้อมูลจำลองของเว็บไซต์",
-  "scanButton": "เริ่มสแกน",
-  "showFeatured": true,
-  "featuredTitle": "เว็บไซต์แนะนำ",
-  "featuredName": "MasterWorldBet"
-};
-const pageSettings = fetch("./site-settings.json", { cache: "no-cache" })
-  .then(response => response.ok ? response.json() : {})
-  .then(settings => {
-    const result = { ...defaultSettings };
-    for (const key of Object.keys(defaultSettings)) {
-      const value = settings?.[key];
-      if (typeof value === "boolean" && typeof result[key] === "boolean") result[key] = value;
-      if (typeof value === "string" && typeof result[key] === "string" && value.trim()) {
-        result[key] = value.trim().slice(0, 120);
-      }
-    }
-    return result;
-  })
-  .catch(() => defaultSettings);
-
-pageSettings.then(settings => {
+let currentSettings = defaultSettings;
+const pageSettings = loadSettings().then(settings => {
+  currentSettings = settings;
+  document.title = settings.siteTitle;
+  if (settings.siteTitle !== defaultSettings.siteTitle) document.getElementById("pageTitle").textContent = settings.siteTitle;
   document.getElementById("pageSubtitle").textContent = settings.subtitle;
+  document.getElementById("websiteLabel").textContent = settings.websiteLabel;
+  input.placeholder = settings.websitePlaceholder;
   if (!button.disabled) button.textContent = settings.scanButton;
+  return settings;
 });
 
 function renderFeatured(settings) {
@@ -145,7 +128,7 @@ function renderFeatured(settings) {
         <h3>${escapeHtml(settings.featuredTitle)}</h3>
         <p>${escapeHtml(settings.featuredName)}</p>
       </div>
-      <button id="featuredButton" class="secondary" type="button" aria-expanded="false" aria-controls="featuredResult">ดูข้อมูลจำลอง</button>
+      <button id="featuredButton" class="secondary" type="button" aria-expanded="false" aria-controls="featuredResult">${escapeHtml(settings.featuredOpen)}</button>
       <div id="featuredResult" class="featured-result" aria-live="polite" hidden></div>
     </section>`;
 }
@@ -156,22 +139,22 @@ async function showFeatured(event) {
   if (!details.hidden) {
     details.hidden = true;
     toggle.setAttribute("aria-expanded", "false");
-    toggle.textContent = "ดูข้อมูลจำลอง";
+    toggle.textContent = currentSettings.featuredOpen;
     return;
   }
 
   details.hidden = false;
   toggle.setAttribute("aria-expanded", "true");
-  toggle.textContent = "ซ่อนข้อมูล";
+  toggle.textContent = currentSettings.featuredClose;
   toggle.disabled = true;
-  details.textContent = "กำลังโหลดข้อมูล…";
+  details.textContent = currentSettings.loadingText;
 
   try {
     const record = await lookupFromSupabase("https://www.masterworldbet.com");
     if (!record) throw new Error("NO_RECORD");
     details.innerHTML = `<dl class="result-grid">
-      ${resultItem("สถานะจำลอง", record.user_status)}
-      ${resultItem("อัตราชนะจำลอง", `${record.win_rate}%`)}
+      ${resultItem(currentSettings.statusLabel, record.user_status)}
+      ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
     </dl>`;
   } catch (error) {
     console.error(error);
@@ -226,13 +209,13 @@ form.addEventListener("submit", async (event) => {
     const settings = await pageSettings;
     dynamic.innerHTML = `
       <section class="result">
-        <h2>ผลสแกนจำลอง</h2>
+        <h2>${escapeHtml(settings.resultTitle)}</h2>
         <p class="domain-line">${escapeHtml(record.domain)}</p>
         <dl class="result-grid">
-          ${resultItem("สถานะจำลอง", record.user_status)}
-          ${resultItem("อัตราชนะจำลอง", `${record.win_rate}%`)}
-          ${resultItem("ปรับอัตราชนะ (จำลอง)", record.win_rate_modified)}
-          ${resultItem("เซิร์ฟเวอร์จำลอง", record.api_server)}
+          ${resultItem(currentSettings.statusLabel, record.user_status)}
+          ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
+          ${resultItem(settings.modifiedLabel, record.win_rate_modified)}
+          ${resultItem(settings.serverLabel, record.api_server)}
         </dl>
         ${renderFeatured(settings)}
       </section>`;
@@ -240,7 +223,7 @@ form.addEventListener("submit", async (event) => {
     document.getElementById("featuredButton")?.addEventListener("click", showFeatured);
   } catch (error) {
     console.error(error);
-    dynamic.innerHTML = `<div class="divider"></div><div class="alert">[!] ไม่สามารถเชื่อมต่อฐานข้อมูลได้</div>`;
+    dynamic.innerHTML = `<div class="divider"></div><div class="alert">${escapeHtml(currentSettings.scanError)}</div>`;
   }
 
   input.disabled = false;
