@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p dist/admin-scan && cp index.html admin.html script.js settings.js admin.js style.css site-settings.json dist/ && cp admin-scan/index.html dist/admin-scan/",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/admin-scan",
+      "destination": "/admin-scan/index.html"
+    }
+  ]
+}
