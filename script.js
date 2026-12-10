@@ -279,7 +279,7 @@ form.addEventListener("submit", async (event) => {
         <p class="domain-line">${escapeHtml(record.domain)}</p>
         <p class="scan-source"><span aria-hidden="true">✓</span> โหลดข้อมูลจากฐานข้อมูลแล้ว</p>
         <dl class="result-grid">
-          ${resultItem(currentSettings.statusLabel, record.user_status === "LOCK" ? "⛔ LOCK · ล็อก (จำลอง)" : record.user_status, { locked: record.user_status === "LOCK" })}
+          ${resultItem(currentSettings.statusLabel, record.user_status === "LOCK" ? "⛔ LOCK · ล็อก" : record.user_status, { locked: record.user_status === "LOCK" })}
           ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
           ${resultItem(settings.modifiedLabel, record.win_rate_modified)}
           ${resultItem(settings.serverLabel, record.api_server)}
