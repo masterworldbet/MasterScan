@@ -164,8 +164,42 @@ async function showFeatured(event) {
   }
 }
 
+const scanQuotaKey = "masterscan.public-scan-count";
+const scanQuotaLimit = 2;
+let pageScanCount = 0;
+
+async function isSignedInAdmin() {
+  try {
+    const token = sessionStorage.getItem(adminSessionKey);
+    if (!token) return false;
+    const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return false;
+    const user = await response.json();
+    return user.app_metadata?.masterscan_admin === true;
+  } catch {
+    return false;
+  }
+}
+
+function reservePublicScan() {
+  try {
+    const stored = Number.parseInt(localStorage.getItem(scanQuotaKey) || "0", 10);
+    if (Number.isSafeInteger(stored)) pageScanCount = Math.max(pageScanCount, stored);
+    if (pageScanCount >= scanQuotaLimit) return false;
+    localStorage.setItem(scanQuotaKey, String(pageScanCount + 1));
+  } catch {
+    if (pageScanCount >= scanQuotaLimit) return false;
+  }
+  pageScanCount += 1;
+  return true;
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (button.disabled) return;
 
   if (isBlockedInput(input.value)) {
     alertBox("กรุณากรอกชื่อเว็บไซต์ที่คุณกำลังใช้งานอยู่");
@@ -180,6 +214,18 @@ form.addEventListener("submit", async (event) => {
 
   input.disabled = true;
   button.disabled = true;
+  if (!(await isSignedInAdmin())) {
+    const allowed = navigator.locks
+      ? await navigator.locks.request(scanQuotaKey, reservePublicScan).catch(reservePublicScan)
+      : reservePublicScan();
+
+    if (!allowed) {
+      alertBox("คุณใช้สิทธิ์สแกนครบ 2 ครั้งในเบราว์เซอร์นี้แล้ว");
+      input.disabled = false;
+      button.disabled = false;
+      return;
+    }
+  }
   button.textContent = "กำลังสแกน…";
 
   let seconds = DURATION;

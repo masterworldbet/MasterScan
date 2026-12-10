@@ -67,6 +67,7 @@ function showPreview() {
 
 function clearSession() {
   accessToken = "";
+  rememberAdminSession("");
   login.reset();
   login.hidden = false;
   editor.hidden = true;
@@ -98,6 +99,7 @@ login.addEventListener("submit", async event => {
       else input.value = settings[key];
     }
     accessToken = session.access_token;
+    rememberAdminSession(accessToken);
     login.reset();
     login.hidden = true;
     editor.hidden = false;

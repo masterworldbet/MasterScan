@@ -51,3 +51,14 @@ async function loadSettings({ strict = false } = {}) {
   if (strict && remote.status === "rejected") throw remote.reason;
   return validateSettings(legacy.value, remote.value);
 }
+
+const adminSessionKey = "masterscan.admin-session";
+
+function rememberAdminSession(token) {
+  try {
+    if (token) sessionStorage.setItem(adminSessionKey, token);
+    else sessionStorage.removeItem(adminSessionKey);
+  } catch {
+    // The current admin form can still operate with its in-memory session.
+  }
+}
