@@ -8,17 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=11">
+  <link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body class="scan-console">
   <main class="panel">
+    <div class="terminal-chrome" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
     <header>
       <h1 id="pageTitle">Master<span>Scan</span></h1>
       <p id="pageSubtitle">ดูข้อมูลจำลองของเว็บไซต์</p>
     </header>
     <form id="scanForm">
       <label id="websiteLabel" for="website">ชื่อเว็บไซต์</label>
-      <div class="form-row">
+      <div class="form-row terminal-command">
         <input id="website" type="text" placeholder="เช่น win555.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" required>
         <button id="scanButton" type="submit">เริ่มสแกน</button>
       </div>
