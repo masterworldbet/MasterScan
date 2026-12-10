@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <base href="../">
+  <meta name="robots" content="noindex">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สแกนสำหรับแอดมิน | MasterScan</title>
+  <meta name="description" content="MasterScan — ดูข้อมูล">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=15">
+  <style>#adminScanStatus { margin-top: 16px; color: var(--muted); } #adminScanLogin { margin-top: 8px; }</style>
+</head>
+<body class="scan-console" data-admin-scanner>
+  <main class="panel">
+    <div class="terminal-chrome" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+    <header>
+      <div class="hero-copy">
+        <h1 id="pageTitle">Master<span>Scan</span></h1>
+        <p id="pageSubtitle">ผลการตรวจสอบ</p>
+      </div>
+      <div class="signal-display" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+    </header>
+    <p id="adminScanStatus" role="status">กำลังตรวจสอบสิทธิ์แอดมิน…</p>
+    <p id="adminScanLogin" hidden><a href="./admin.html" style="color: var(--accent)">เข้าสู่ระบบหลังบ้าน</a></p>
+    <form id="scanForm" hidden>
+      <label id="websiteLabel" for="website">ชื่อเว็บไซต์</label>
+      <div class="form-row terminal-command">
+        <input id="website" type="text" placeholder="เช่น win555.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" required>
+        <button id="scanButton" type="submit">เริ่มสแกน</button>
+      </div>
+    </form>
+    <div id="dynamic" aria-live="polite"></div>
+    <footer class="scan-disclosure"><span aria-hidden="true">ⓘ</span> ตรวจสอบเพื่อความปลอดภัยก่อนเล่น</footer>
+  </main>
+  <script src="./settings.js?v=15" defer></script>
+  <script src="./script.js?v=16" defer></script>
+</body>
+</html>

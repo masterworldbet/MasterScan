@@ -111,7 +111,8 @@ function resultItem(label, value) {
 let currentSettings = defaultSettings;
 const pageSettings = loadSettings().then(settings => {
   currentSettings = settings;
-  document.title = settings.siteTitle;
+  document.title = document.body.hasAttribute("data-admin-scanner")
+    ? `สแกนสำหรับแอดมิน | ${settings.siteTitle}` : settings.siteTitle;
   if (settings.siteTitle !== defaultSettings.siteTitle) document.getElementById("pageTitle").textContent = settings.siteTitle;
   document.getElementById("pageSubtitle").textContent = settings.subtitle;
   document.getElementById("websiteLabel").textContent = settings.websiteLabel;
@@ -179,6 +180,20 @@ async function isSignedInAdmin() {
   }
 }
 
+const adminScanner = document.body.hasAttribute("data-admin-scanner");
+
+function renderAdminAccess(allowed) {
+  form.hidden = !allowed;
+  document.getElementById("adminScanLogin").hidden = allowed;
+  document.getElementById("adminScanStatus").textContent = allowed
+    ? "โหมดแอดมิน · สแกนได้ไม่จำกัด"
+    : "กรุณาเข้าสู่ระบบแอดมินในเบราว์เซอร์นี้ แล้วกลับมาเปิดหน้านี้อีกครั้ง";
+}
+
+if (adminScanner) {
+  isSignedInAdmin().then(renderAdminAccess);
+}
+
 function reservePublicScan() {
   try {
     const stored = Number.parseInt(localStorage.getItem(scanQuotaKey) || "0", 10);
@@ -209,7 +224,14 @@ form.addEventListener("submit", async (event) => {
 
   input.disabled = true;
   button.disabled = true;
-  if (!(await isSignedInAdmin())) {
+  const signedInAdmin = await isSignedInAdmin();
+  if (adminScanner && !signedInAdmin) {
+    renderAdminAccess(false);
+    input.disabled = false;
+    button.disabled = false;
+    return;
+  }
+  if (!signedInAdmin) {
     const allowed = navigator.locks
       ? await navigator.locks.request(scanQuotaKey, reservePublicScan).catch(reservePublicScan)
       : reservePublicScan();
