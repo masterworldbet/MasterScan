@@ -8,14 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body class="scan-console">
   <main class="panel">
     <div class="terminal-chrome" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
     <header>
-      <h1 id="pageTitle">Master<span>Scan</span></h1>
-      <p id="pageSubtitle">ดูข้อมูลจำลองของเว็บไซต์</p>
+      <div class="hero-copy">
+        <h1 id="pageTitle">Master<span>Scan</span></h1>
+        <p id="pageSubtitle">ดูข้อมูลจำลองของเว็บไซต์</p>
+      </div>
+      <div class="signal-display" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
     </header>
     <form id="scanForm">
       <label id="websiteLabel" for="website">ชื่อเว็บไซต์</label>
@@ -25,8 +28,9 @@
       </div>
     </form>
     <div id="dynamic" aria-live="polite"></div>
+    <footer class="scan-disclosure"><span aria-hidden="true">ⓘ</span> ผลที่แสดงเป็นข้อมูลจำลองตามโดเมน</footer>
   </main>
-  <script src="./settings.js?v=14" defer></script>
-  <script src="./script.js?v=14" defer></script>
+  <script src="./settings.js?v=15" defer></script>
+  <script src="./script.js?v=15" defer></script>
 </body>
 </html>

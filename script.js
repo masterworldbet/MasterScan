@@ -228,8 +228,8 @@ form.addEventListener("submit", async (event) => {
     <div class="divider"></div>
     <section class="scan-state">
       <div class="scan-title"><span>กำลังโหลดข้อมูลของ </span><b>${escapeHtml(domain)}</b></div>
-      <div class="progress-track"><div id="bar" class="progress-bar"></div></div>
-      <div class="scan-meta"><span>เหลือเวลาโดยประมาณ</span><strong id="seconds">10s</strong></div>
+      <progress id="bar" class="scan-progress" max="${DURATION}" value="0" aria-label="เวลารอโดยประมาณ"></progress>
+      <div class="scan-meta"><span id="scanPhase">กำลังเตรียมคำขอ</span><strong id="seconds">10s</strong></div>
       </section>`;
 
   const timer = setInterval(() => {
@@ -237,12 +237,14 @@ form.addEventListener("submit", async (event) => {
     const secondsElement = document.getElementById("seconds");
     const progressBar = document.getElementById("bar");
     if (secondsElement) secondsElement.textContent = `${String(Math.max(seconds, 0)).padStart(2, "0")}s`;
-    if (progressBar) progressBar.style.width = `${((DURATION - seconds) / DURATION) * 100}%`;
+    if (progressBar) progressBar.value = DURATION - seconds;
     if (seconds <= 0) clearInterval(timer);
   }, 1000);
 
   await new Promise(resolve => setTimeout(resolve, DURATION * 1000));
 
+  document.getElementById("scanPhase").textContent = "กำลังขอข้อมูลจากฐานข้อมูล";
+  document.getElementById("seconds").textContent = "";
   try {
     const record = await lookupFromSupabase(domain);
     if (!record) throw new Error("NO_RECORD");
@@ -252,7 +254,7 @@ form.addEventListener("submit", async (event) => {
       <section class="result">
         <h2>${escapeHtml(settings.resultTitle)}</h2>
         <p class="domain-line">${escapeHtml(record.domain)}</p>
-        <p class="scan-source">✓ โหลดผลจำลองจากฐานข้อมูลสำเร็จ</p>
+        <p class="scan-source"><span aria-hidden="true">✓</span> โหลดข้อมูลจากฐานข้อมูลแล้ว</p>
         <dl class="result-grid">
           ${resultItem(currentSettings.statusLabel, record.user_status)}
           ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
