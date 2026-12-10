@@ -305,3 +305,19 @@ button:disabled { opacity: .65; cursor: wait; }
 @media (prefers-reduced-motion: reduce) {
   .scan-progress::-webkit-progress-value { transition: none; }
 }
+
+.scan-console .result-item--locked {
+  border-color: #f47b82;
+  border-inline-start: 4px solid #ff5f70;
+  background: linear-gradient(145deg, #35171e, #1e1015);
+}
+.scan-console .result-item--locked dt { color: #ffd0d3; }
+.scan-console .result-item--locked dd { color: #ff9ba4; }
+.scan-console .featured {
+  border-color: #65e9a6;
+  border-inline-start: 4px solid #65e9a6;
+  background: linear-gradient(125deg, #16452f, #0d281d 65%);
+  box-shadow: 0 0 24px #62ffb220;
+}
+.scan-console .featured h3 { color: #8dffba; }
+.scan-console .featured .secondary { border-color: #6bde9e; color: #c3ffdc; }

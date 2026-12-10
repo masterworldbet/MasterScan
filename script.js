@@ -104,8 +104,8 @@ async function lookupFromSupabase(domain) {
   return Array.isArray(data) ? data[0] : data;
 }
 
-function resultItem(label, value) {
-  return `<div class="result-item"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
+function resultItem(label, value, { locked = false } = {}) {
+  return `<div class="result-item${locked ? " result-item--locked" : ""}"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
 }
 
 let currentSettings = defaultSettings;
@@ -155,7 +155,7 @@ async function showFeatured(event) {
     const record = await lookupFromSupabase("https://www.masterworldbet.com");
     if (!record) throw new Error("NO_RECORD");
     details.innerHTML = `<dl class="result-grid">
-      ${resultItem(currentSettings.statusLabel, record.user_status)}
+      ${resultItem(currentSettings.statusLabel, record.user_status === "LOCK" ? "⛔ LOCK · ล็อก (จำลอง)" : record.user_status, { locked: record.user_status === "LOCK" })}
       ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
     </dl>`;
   } catch (error) {
@@ -279,7 +279,7 @@ form.addEventListener("submit", async (event) => {
         <p class="domain-line">${escapeHtml(record.domain)}</p>
         <p class="scan-source"><span aria-hidden="true">✓</span> โหลดข้อมูลจากฐานข้อมูลแล้ว</p>
         <dl class="result-grid">
-          ${resultItem(currentSettings.statusLabel, record.user_status)}
+          ${resultItem(currentSettings.statusLabel, record.user_status === "LOCK" ? "⛔ LOCK · ล็อก (จำลอง)" : record.user_status, { locked: record.user_status === "LOCK" })}
           ${resultItem(currentSettings.winRateLabel, `${record.win_rate}%`)}
           ${resultItem(settings.modifiedLabel, record.win_rate_modified)}
           ${resultItem(settings.serverLabel, record.api_server)}
