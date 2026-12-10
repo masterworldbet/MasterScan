@@ -1,8 +1,8 @@
 const DURATION = 10;
 const VERIFY_DURATION = 3;
 
-const SUPABASE_URL = "https://kwmbdafkbwgtajoaehql.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt3bWJkYWZrYndndGFqb2FlaHFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4MjIwMDksImV4cCI6MjEwNTM5ODAwOX0.yMd1POjCECsSxAjsAqv6psmtJirGUBEkoGveoa7DgMU";
+const SUPABASE_URL = "https://iigudldfeithwpsazgof.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jovHpI7xXf5BsEU4HksHbg_25WI_3hP";
 const VERIFIED_URL = "https://masterworldbet.com/sign-up?ref_agent=1feacd0466b9&ref_zean=9ED5866AF713";
 
 const input = document.getElementById("website");
@@ -85,12 +85,11 @@ function normalizeDomain(raw) {
 }
 
 async function lookupFromSupabase(domain) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/scan_or_create_site`, {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/masterscan_scan`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      "apikey": SUPABASE_PUBLISHABLE_KEY
     },
     body: JSON.stringify({ p_domain: domain })
   });
@@ -118,7 +117,7 @@ function renderSystemMonitor() {
   return `
     <section class="system-monitor" aria-label="System status">
       <div class="monitor-item"><span>ระบบตรวจสอบ / SYSTEM</span><strong><i></i> พร้อมใช้งาน</strong></div>
-      <div class="monitor-item"><span>ฐานข้อมูล / DATABASE</span><strong><i></i> เชื่อมต่อแล้ว</strong></div>
+      <div class="monitor-item"><span>ฐานข้อมูล / DATABASE</span><strong><i></i> รอการตรวจสอบ</strong></div>
       <div class="monitor-item"><span>เครื่องสแกน / SCANNER</span><strong><i></i> พร้อมตรวจ</strong></div>
     </section>`;
 }
@@ -135,7 +134,7 @@ function renderVerifiedButton() {
   return `
     <section class="verified-offer">
       <div class="verified-offer-kicker">⭐ เว็บที่เราแนะนำ</div>
-      <div class="verified-offer-title">MASTERWORLDBET <strong>• VERIFIED</strong></div>
+      <div class="verified-offer-title">MASTERWORLDBET <strong>• SIMULATED PROFILE</strong></div>
       <div class="verified-offer-copy">ตรวจสอบสถานะของเว็บไซต์แนะนำก่อนเข้าใช้งาน</div>
       <button id="verifiedButton" class="verified-button" type="button">
         <span>ตรวจสอบ MASTERWORLDBET</span>
@@ -171,7 +170,7 @@ function runVerifiedCheck() {
     "> INITIALIZING CONNECTION...",
     "> VERIFYING WEBSITE...",
     "> CHECKING ACCESS...",
-    "> CONNECTION VERIFIED ✓"
+    "> PROFILE LOADED"
   ];
 
   const log = document.getElementById("verificationLog");
@@ -198,7 +197,7 @@ function runVerifiedCheck() {
         verification.innerHTML = `
           <div class="verified-success">
             <span class="success-mark">✓</span>
-            <div><strong>ACCESS VERIFIED</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
+            <div><strong>SIMULATED PROFILE</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
           </div>
           <div class="master-offer-loading">กำลังโหลดสถานะเว็บไซต์ / LOADING VERIFIED STATUS...</div>`;
 
@@ -209,11 +208,11 @@ function runVerifiedCheck() {
             verification.innerHTML = `
               <div class="verified-success">
                 <span class="success-mark">✓</span>
-                <div><strong>ACCESS VERIFIED</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
+                <div><strong>SIMULATED PROFILE</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
               </div>
               <div class="master-offer-card">
                 <div class="master-offer-kicker">⭐ เว็บที่เราแนะนำ</div>
-                <div class="master-offer-label">ตรวจสอบแล้ว <strong>• VERIFIED WEBSITE</strong></div>
+                <div class="master-offer-label">ข้อมูลจำลอง <strong>• SIMULATED PROFILE</strong></div>
                 <div class="master-offer-brand">MASTERWORLDBET</div>
                 <div class="master-offer-grid">
                   <div><span>สถานะ / STATUS</span><strong class="${status === "UNLOCKED" ? "status-ok" : "status-bad"}">${status}</strong></div>
@@ -227,7 +226,7 @@ function runVerifiedCheck() {
             verification.innerHTML = `
               <div class="verified-success">
                 <span class="success-mark">✓</span>
-                <div><strong>ACCESS VERIFIED</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
+                <div><strong>SIMULATED PROFILE</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
               </div>
               ${renderVerifiedLink()}`;
           });
@@ -294,21 +293,21 @@ form.addEventListener("submit", async (event) => {
     dynamic.innerHTML = `
       <div class="divider"></div>
       <section class="result">
-        <div class="result-head"><span>🛡️ ผลการตรวจสอบ / SCAN RESULT</span><b>✓</b></div>
+        <div class="result-head"><span>ข้อมูลจำลอง / SIMULATED RESULT</span><b>✓</b></div>
         <div class="scan-complete-badge">✓ ตรวจสอบเสร็จแล้ว <span>SCAN COMPLETE</span></div>
         <div class="domain-line">เว็บไซต์ที่ตรวจสอบ / WEBSITE: <b>${escapeHtml(record.domain)}</b></div>
         <div class="result-grid">
           ${resultItem("สถานะเว็บไซต์ / USER STATUS", unlocked ? "UNLOCK / ปลดล็อก" : "LOCK / ล็อก", unlocked ? "ok" : "bad")}
-          ${resultItem("อัตราชนะปัจจุบัน / CURRENT WIN RATE", `${record.win_rate}%`)}
+          ${resultItem("อัตราชนะจำลอง / SIMULATED WIN RATE", `${record.win_rate}%`)}
           ${resultItem("มีการปรับอัตราชนะ / WIN RATE MODIFIED", modified ? "ใช่ / YES" : "ไม่ / NO", modified ? "bad" : "ok")}
           ${resultItem("เซิร์ฟเวอร์ / API SERVER", record.api_server)}
         </div>
         <div class="risk-panel ${riskClass}">
-          <div><span>ระดับความเสี่ยง / RISK LEVEL</span><strong>${riskText}</strong></div>
-          <small>${unlocked && !modified ? "ไม่พบสัญญาณการปรับอัตราชนะจากข้อมูลที่ตรวจสอบ" : "ควรพิจารณาข้อมูลก่อนเข้าใช้งาน"}</small>
+          <div><span>ระดับความเสี่ยงจำลอง / SIMULATED RISK</span><strong>${riskText}</strong></div>
+          <small>${unlocked && !modified ? "ค่าจำลองจากกฎของ MasterScan" : "ค่าจำลองจากกฎของ MasterScan"}</small>
         </div>
         ${renderVerifiedButton()}
-        ${renderActivity(["> TARGET RECEIVED ✓", "> WEBSITE ANALYZED ✓", "> API ROUTE CHECKED ✓", "> SCAN COMPLETE ✓"])}
+        ${renderActivity(["> TARGET RECEIVED ✓", "> PROFILE LOADED ✓", "> DATABASE RESPONSE RECEIVED ✓", "> SCAN COMPLETE ✓"])}
       </section>`;
 
     document.getElementById("verifiedButton")?.addEventListener("click", runVerifiedCheck);
@@ -325,7 +324,7 @@ form.addEventListener("submit", async (event) => {
 // System monitor on the initial screen.
 form.insertAdjacentHTML("afterend", `${renderSystemMonitor()}${renderActivity([
   "> SYSTEM READY ✓",
-  "> DATABASE CONNECTED ✓",
+  "> DATABASE READY TO CHECK",
   "> SCAN ENGINE READY ✓"
 ])}`);
 
