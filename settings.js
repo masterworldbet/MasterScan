@@ -6,6 +6,7 @@ const defaultSettings = {
   "scanButton": "เริ่มสแกน",
   "showFeatured": true,
   "featuredTitle": "เว็บไซต์แนะนำ",
+  "featuredUrl": "",
   "featuredName": "MasterWorldBet",
   "websiteLabel": "ชื่อเว็บไซต์",
   "websitePlaceholder": "เช่น win555.com",
@@ -21,11 +22,26 @@ const defaultSettings = {
 };
 const settingsEndpoint = SUPABASE_URL + "/rest/v1/masterscan_page_settings?id=eq.1&select=content";
 
+function normalizeFeaturedUrl(value) {
+  if (typeof value !== "string" || value.length > 2048) return "";
+  try {
+    const url = new URL(value.trim());
+    return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password
+      && url.href.length <= 2048 ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function validateSettings(...sources) {
   const settings = { ...defaultSettings };
   for (const source of sources) {
     for (const [key, fallback] of Object.entries(defaultSettings)) {
       const value = source?.[key];
+      if (key === "featuredUrl") {
+        if (typeof value === "string") settings[key] = normalizeFeaturedUrl(value);
+        continue;
+      }
       if (typeof fallback === "boolean" && typeof value === "boolean") settings[key] = value;
       if (typeof fallback === "string" && typeof value === "string" && value.trim()) {
         settings[key] = value.trim().slice(0, 120);

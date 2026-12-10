@@ -1,7 +1,7 @@
 const groups = [
   ["หัวเว็บและช่องสแกน", {siteTitle:"ชื่อเว็บ", subtitle:"คำอธิบายใต้ชื่อเว็บ", websiteLabel:"ป้ายช่องกรอก", websitePlaceholder:"ตัวอย่างในช่องกรอก", scanButton:"ข้อความปุ่มสแกน", scanError:"ข้อความเมื่อสแกนไม่สำเร็จ"}],
   ["ผลสแกน", {resultTitle:"หัวข้อผลสแกน", statusLabel:"ป้ายสถานะจำลอง", winRateLabel:"ป้ายอัตราชนะจำลอง", modifiedLabel:"ป้ายการปรับอัตราชนะจำลอง", serverLabel:"ป้ายเซิร์ฟเวอร์จำลอง"}],
-  ["เว็บไซต์แนะนำ", {showFeatured:"แสดงการ์ดแนะนำ", featuredTitle:"หัวข้อการ์ด", featuredName:"ชื่อที่แสดง", featuredOpen:"ปุ่มเปิดข้อมูล", featuredClose:"ปุ่มซ่อนข้อมูล", loadingText:"ข้อความขณะโหลดข้อมูล"}]
+  ["เว็บไซต์แนะนำ", {showFeatured:"แสดงการ์ดแนะนำ", featuredTitle:"หัวข้อการ์ด", featuredName:"ชื่อที่แสดง", featuredUrl:"ลิงก์เว็บไซต์แนะนำ (ไม่บังคับ)", featuredOpen:"ปุ่มเปิดข้อมูล", featuredClose:"ปุ่มซ่อนข้อมูล", loadingText:"ข้อความขณะโหลดข้อมูล"}]
 ];
 
 const get = id => document.getElementById(id);
@@ -31,9 +31,9 @@ for (const [title, fields] of groups) {
       label.prepend(input);
       fieldset.append(label);
     } else {
-      input.type = "text";
-      input.maxLength = 120;
-      input.required = true;
+      input.type = key === "featuredUrl" ? "url" : "text";
+      input.maxLength = key === "featuredUrl" ? 2048 : 120;
+      input.required = key !== "featuredUrl";
       fieldset.append(label, input);
     }
     controls[key] = input;
@@ -105,6 +105,7 @@ window.addEventListener("storage", event => {
   if (event.key === adminSessionKey && !event.newValue) clearSession();
 });
 settingsForm.addEventListener("input", showPreview);
+controls.featuredUrl.addEventListener("input", () => controls.featuredUrl.setCustomValidity(""));
 
 async function signIn(email, password) {
   return authRequest("token?grant_type=password", { method: "POST", body: { email, password } });
@@ -183,6 +184,11 @@ restoreAdmin();
 
 settingsForm.addEventListener("submit", async event => {
   event.preventDefault();
+  if (controls.featuredUrl.value.trim() && !normalizeFeaturedUrl(controls.featuredUrl.value)) {
+    controls.featuredUrl.setCustomValidity("กรุณาใส่ลิงก์เว็บไซต์ที่ขึ้นต้นด้วย https:// หรือ http://");
+    controls.featuredUrl.reportValidity();
+    return;
+  }
   const submit = settingsForm.querySelector("button");
   submit.disabled = true;
   signOut.disabled = true;

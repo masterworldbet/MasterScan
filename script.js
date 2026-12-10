@@ -130,6 +130,7 @@ function renderFeatured(settings) {
         <p>${escapeHtml(settings.featuredName)}</p>
       </div>
       <button id="featuredButton" class="secondary" type="button" aria-expanded="false" aria-controls="featuredResult">${escapeHtml(settings.featuredOpen)}</button>
+      ${settings.featuredUrl ? `<a href="${escapeHtml(settings.featuredUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent)">เปิดเว็บไซต์ ↗</a>` : ""}
       <div id="featuredResult" class="featured-result" aria-live="polite" hidden></div>
     </section>`;
 }
@@ -224,14 +225,14 @@ form.addEventListener("submit", async (event) => {
 
   input.disabled = true;
   button.disabled = true;
-  const signedInAdmin = await isSignedInAdmin();
+  const signedInAdmin = adminScanner && await isSignedInAdmin();
   if (adminScanner && !signedInAdmin) {
     renderAdminAccess(false);
     input.disabled = false;
     button.disabled = false;
     return;
   }
-  if (!signedInAdmin) {
+  if (!adminScanner) {
     const allowed = navigator.locks
       ? await navigator.locks.request(scanQuotaKey, reservePublicScan).catch(reservePublicScan)
       : reservePublicScan();
