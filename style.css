@@ -63,3 +63,64 @@ button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 480px) {
   .form-row { grid-template-columns: 1fr; }
 }
+
+/* Main scanner console */
+.scan-console {
+  background:
+    radial-gradient(ellipse at 50% 0%, #153021 0%, transparent 48%),
+    linear-gradient(#73eeb506 1px, transparent 1px),
+    linear-gradient(90deg, #73eeb506 1px, transparent 1px), #0b100e;
+  background-size: auto, 32px 32px, 32px 32px, auto;
+  min-height: 100vh;
+}
+.scan-console .panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: #345044;
+  background: linear-gradient(145deg, #14231c, #101915 54%);
+  box-shadow: 0 24px 70px #030a0780, inset 0 1px #b2ffce13;
+}
+.scan-console .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 24px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #72f5bca0, transparent);
+}
+.scan-console header {
+  position: relative;
+  padding-block: 4px 20px;
+  border-bottom: 1px solid #334f42;
+}
+.scan-console header::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 32%;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #8cf5bd4a 1px, transparent 1.5px) 0 0 / 12px 12px;
+  mask-image: linear-gradient(90deg, transparent, #000);
+  pointer-events: none;
+}
+.scan-console h1 span { text-shadow: 0 0 26px #58edaf49; }
+.scan-console input, .scan-console .domain-line {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Noto Sans Thai", monospace;
+}
+.scan-console input { border-color: #3b5448; }
+.scan-console #scanButton {
+  border-color: #91f5c7;
+  background: linear-gradient(135deg, #9bf8cd, #61e8ad 70%, #4bd295);
+  box-shadow: 0 0 18px #62e8ad22;
+}
+.scan-console .result-item {
+  background: #0a120e70;
+  border-color: #31483c;
+}
+.scan-console .result-item dd { font-variant-numeric: tabular-nums; }
+.scan-console .featured { background: #0a151080; border-color: #3d604d; }
+.scan-console .progress-bar { box-shadow: 0 0 12px #65e7b2; }
+@media (max-width: 480px) {
+  .scan-console header::after { width: 25%; opacity: .65; }
+}
