@@ -1,9 +1,7 @@
 const DURATION = 10;
-const VERIFY_DURATION = 3;
 
 const SUPABASE_URL = "https://iigudldfeithwpsazgof.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jovHpI7xXf5BsEU4HksHbg_25WI_3hP";
-const VERIFIED_URL = "https://masterworldbet.com/sign-up?ref_agent=1feacd0466b9&ref_zean=9ED5866AF713";
 
 const input = document.getElementById("website");
 const form = document.getElementById("scanForm");
@@ -108,131 +106,79 @@ async function lookupFromSupabase(domain) {
   return Array.isArray(data) ? data[0] : data;
 }
 
-function resultItem(label, value, status = "") {
-  const dot = status ? "<i></i>" : "";
-  return `<div class="result-item"><span>${escapeHtml(label)}</span><strong class="${status ? `status-${status}` : ""}">${dot} ${escapeHtml(value)}</strong></div>`;
+function resultItem(label, value) {
+  return `<div class="result-item"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
 }
 
-function renderSystemMonitor() {
-  return `
-    <section class="system-monitor" aria-label="System status">
-      <div class="monitor-item"><span>ระบบตรวจสอบ / SYSTEM</span><strong><i></i> พร้อมใช้งาน</strong></div>
-      <div class="monitor-item"><span>ฐานข้อมูล / DATABASE</span><strong><i></i> รอการตรวจสอบ</strong></div>
-      <div class="monitor-item"><span>เครื่องสแกน / SCANNER</span><strong><i></i> พร้อมตรวจ</strong></div>
-    </section>`;
-}
-
-function renderActivity(lines) {
-  return `
-    <section class="activity-panel">
-      <div class="activity-title">บันทึกการทำงาน / SYSTEM LOG</div>
-      <div class="activity-log">${lines.map(line => `<div>${escapeHtml(line)}</div>`).join("")}</div>
-    </section>`;
-}
-
-function renderVerifiedButton() {
-  return `
-    <section class="verified-offer">
-      <div class="verified-offer-kicker">⭐ เว็บที่เราแนะนำ</div>
-      <div class="verified-offer-title">MASTERWORLDBET <strong>• SIMULATED PROFILE</strong></div>
-      <div class="verified-offer-copy">ตรวจสอบสถานะของเว็บไซต์แนะนำก่อนเข้าใช้งาน</div>
-      <button id="verifiedButton" class="verified-button" type="button">
-        <span>ตรวจสอบ MASTERWORLDBET</span>
-        <strong>• VERIFY NOW</strong>
-      </button>
-    </section>`;
-}
-
-function renderVerifiedLink() {
-  return `
-    <a class="visit-button" href="${VERIFIED_URL}" target="_blank" rel="noopener noreferrer">
-      <span>เข้าเว็บไซต์ MasterWorldBet</span>
-      <strong>• VISIT WEBSITE →</strong>
-    </a>`;
-}
-
-function runVerifiedCheck() {
-  const verifiedButton = document.getElementById("verifiedButton");
-  if (!verifiedButton) return;
-
-  verifiedButton.disabled = true;
-
-  const verification = document.createElement("section");
-  verification.className = "verification-panel";
-  verification.innerHTML = `
-    <div class="verification-head"><span>กำลังตรวจสอบเว็บแนะนำ / VERIFIED CHECK</span><strong id="verifyPercent">0%</strong></div>
-    <div class="verification-track"><div id="verifyBar" class="verification-bar"></div></div>
-    <div class="verification-log" id="verificationLog"><div>&gt; INITIALIZING CONNECTION...</div></div>`;
-
-  verifiedButton.replaceWith(verification);
-
-  const steps = [
-    "> INITIALIZING CONNECTION...",
-    "> VERIFYING WEBSITE...",
-    "> CHECKING ACCESS...",
-    "> PROFILE LOADED"
-  ];
-
-  const log = document.getElementById("verificationLog");
-  const bar = document.getElementById("verifyBar");
-  const percent = document.getElementById("verifyPercent");
-  let step = 0;
-
-  const timer = setInterval(() => {
-    step += 1;
-    const progress = Math.min(100, Math.round((step / steps.length) * 100));
-    if (bar) bar.style.width = `${progress}%`;
-    if (percent) percent.textContent = `${progress}%`;
-
-    if (log && steps[step - 1]) {
-      const line = document.createElement("div");
-      line.textContent = steps[step - 1];
-      log.appendChild(line);
+const defaultSettings = {
+  "subtitle": "ดูข้อมูลจำลองของเว็บไซต์",
+  "scanButton": "เริ่มสแกน",
+  "showFeatured": true,
+  "featuredTitle": "เว็บไซต์แนะนำ",
+  "featuredName": "MasterWorldBet"
+};
+const pageSettings = fetch("./site-settings.json", { cache: "no-cache" })
+  .then(response => response.ok ? response.json() : {})
+  .then(settings => {
+    const result = { ...defaultSettings };
+    for (const key of Object.keys(defaultSettings)) {
+      const value = settings?.[key];
+      if (typeof value === "boolean" && typeof result[key] === "boolean") result[key] = value;
+      if (typeof value === "string" && typeof result[key] === "string" && value.trim()) {
+        result[key] = value.trim().slice(0, 120);
+      }
     }
+    return result;
+  })
+  .catch(() => defaultSettings);
 
-    if (step >= steps.length) {
-      clearInterval(timer);
-      setTimeout(() => {
-        verification.classList.add("verification-complete");
-        verification.innerHTML = `
-          <div class="verified-success">
-            <span class="success-mark">✓</span>
-            <div><strong>SIMULATED PROFILE</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
-          </div>
-          <div class="master-offer-loading">กำลังโหลดสถานะเว็บไซต์ / LOADING VERIFIED STATUS...</div>`;
+pageSettings.then(settings => {
+  document.getElementById("pageSubtitle").textContent = settings.subtitle;
+  if (!button.disabled) button.textContent = settings.scanButton;
+});
 
-        lookupFromSupabase("https://www.masterworldbet.com")
-          .then(masterRecord => {
-            const rate = masterRecord?.win_rate != null ? `${masterRecord.win_rate}%` : "—";
-            const status = masterRecord?.user_status === "UNLOCK" ? "UNLOCKED" : "LOCKED";
-            verification.innerHTML = `
-              <div class="verified-success">
-                <span class="success-mark">✓</span>
-                <div><strong>SIMULATED PROFILE</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
-              </div>
-              <div class="master-offer-card">
-                <div class="master-offer-kicker">⭐ เว็บที่เราแนะนำ</div>
-                <div class="master-offer-label">ข้อมูลจำลอง <strong>• SIMULATED PROFILE</strong></div>
-                <div class="master-offer-brand">MASTERWORLDBET</div>
-                <div class="master-offer-grid">
-                  <div><span>สถานะ / STATUS</span><strong class="${status === "UNLOCKED" ? "status-ok" : "status-bad"}">${status}</strong></div>
-                  <div><span>อัตราชนะ / WIN RATE</span><strong>${escapeHtml(rate)}</strong></div>
-                </div>
-                <div class="master-offer-note">✓ ระบบตรวจสอบแล้ว &nbsp; • &nbsp; ไม่พบการปรับอัตราชนะ</div>
-                ${renderVerifiedLink()}
-              </div>`;
-          })
-          .catch(() => {
-            verification.innerHTML = `
-              <div class="verified-success">
-                <span class="success-mark">✓</span>
-                <div><strong>SIMULATED PROFILE</strong><small>การตรวจสอบเสร็จสมบูรณ์</small></div>
-              </div>
-              ${renderVerifiedLink()}`;
-          });
-      }, 350);
-    }
-  }, (VERIFY_DURATION * 1000) / steps.length);
+function renderFeatured(settings) {
+  if (!settings.showFeatured) return "";
+  return `
+    <section class="featured">
+      <div>
+        <h3>${escapeHtml(settings.featuredTitle)}</h3>
+        <p>${escapeHtml(settings.featuredName)}</p>
+      </div>
+      <button id="featuredButton" class="secondary" type="button" aria-expanded="false" aria-controls="featuredResult">ดูข้อมูลจำลอง</button>
+      <div id="featuredResult" class="featured-result" aria-live="polite" hidden></div>
+    </section>`;
+}
+
+async function showFeatured(event) {
+  const toggle = event.currentTarget;
+  const details = document.getElementById("featuredResult");
+  if (!details.hidden) {
+    details.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.textContent = "ดูข้อมูลจำลอง";
+    return;
+  }
+
+  details.hidden = false;
+  toggle.setAttribute("aria-expanded", "true");
+  toggle.textContent = "ซ่อนข้อมูล";
+  toggle.disabled = true;
+  details.textContent = "กำลังโหลดข้อมูล…";
+
+  try {
+    const record = await lookupFromSupabase("https://www.masterworldbet.com");
+    if (!record) throw new Error("NO_RECORD");
+    details.innerHTML = `<dl class="result-grid">
+      ${resultItem("สถานะจำลอง", record.user_status)}
+      ${resultItem("อัตราชนะจำลอง", `${record.win_rate}%`)}
+    </dl>`;
+  } catch (error) {
+    console.error(error);
+    details.textContent = "โหลดข้อมูลไม่ได้ ลองซ่อนแล้วเปิดใหม่";
+  } finally {
+    toggle.disabled = false;
+  }
 }
 
 form.addEventListener("submit", async (event) => {
@@ -251,24 +197,16 @@ form.addEventListener("submit", async (event) => {
 
   input.disabled = true;
   button.disabled = true;
-  button.textContent = "กำลังตรวจสอบ... / SCANNING";
+  button.textContent = "กำลังสแกน…";
 
   let seconds = DURATION;
   dynamic.innerHTML = `
     <div class="divider"></div>
     <section class="scan-state">
-      <div class="scan-title"><span>กำลังตรวจสอบเว็บไซต์ / SCANNING TARGET</span><b>${escapeHtml(domain)}</b></div>
+      <div class="scan-title"><span>กำลังโหลดข้อมูลของ </span><b>${escapeHtml(domain)}</b></div>
       <div class="progress-track"><div id="bar" class="progress-bar"></div></div>
-      <div class="scan-meta"><span>กำลังวิเคราะห์ระบบ / ANALYZING</span><strong id="seconds">10s</strong></div>
-      <div class="log scanner-console">
-        <div>&gt; เริ่มระบบตรวจสอบ................ <b>OK</b></div>
-        <div>&gt; ตรวจสอบเว็บไซต์................. <b>OK</b></div>
-        <div>&gt; ตรวจสอบอัตราชนะ................ <b>RUNNING</b></div>
-        <div>&gt; ตรวจสอบการปรับข้อมูล............ <b>RUNNING</b></div>
-        <div>&gt; ตรวจสอบเซิร์ฟเวอร์............... <b>RUNNING</b></div>
-        <div>&gt; สร้างรายงานผล................... <b>WAIT</b></div>
-      </div>
-    </section>`;
+      <div class="scan-meta"><span>เหลือเวลาโดยประมาณ</span><strong id="seconds">10s</strong></div>
+      </section>`;
 
   const timer = setInterval(() => {
     seconds--;
@@ -285,32 +223,21 @@ form.addEventListener("submit", async (event) => {
     const record = await lookupFromSupabase(domain);
     if (!record) throw new Error("NO_RECORD");
 
-    const unlocked = record.user_status === "UNLOCK";
-    const modified = record.win_rate_modified !== "NO";
-    const riskClass = unlocked && !modified ? "risk-low" : "risk-warning";
-    const riskText = unlocked && !modified ? "ต่ำ / LOW" : "ควรระวัง / WARNING";
-
+    const settings = await pageSettings;
     dynamic.innerHTML = `
-      <div class="divider"></div>
       <section class="result">
-        <div class="result-head"><span>ข้อมูลจำลอง / SIMULATED RESULT</span><b>✓</b></div>
-        <div class="scan-complete-badge">✓ ตรวจสอบเสร็จแล้ว <span>SCAN COMPLETE</span></div>
-        <div class="domain-line">เว็บไซต์ที่ตรวจสอบ / WEBSITE: <b>${escapeHtml(record.domain)}</b></div>
-        <div class="result-grid">
-          ${resultItem("สถานะเว็บไซต์ / USER STATUS", unlocked ? "UNLOCK / ปลดล็อก" : "LOCK / ล็อก", unlocked ? "ok" : "bad")}
-          ${resultItem("อัตราชนะจำลอง / SIMULATED WIN RATE", `${record.win_rate}%`)}
-          ${resultItem("มีการปรับอัตราชนะ / WIN RATE MODIFIED", modified ? "ใช่ / YES" : "ไม่ / NO", modified ? "bad" : "ok")}
-          ${resultItem("เซิร์ฟเวอร์ / API SERVER", record.api_server)}
-        </div>
-        <div class="risk-panel ${riskClass}">
-          <div><span>ระดับความเสี่ยงจำลอง / SIMULATED RISK</span><strong>${riskText}</strong></div>
-          <small>${unlocked && !modified ? "ค่าจำลองจากกฎของ MasterScan" : "ค่าจำลองจากกฎของ MasterScan"}</small>
-        </div>
-        ${renderVerifiedButton()}
-        ${renderActivity(["> TARGET RECEIVED ✓", "> PROFILE LOADED ✓", "> DATABASE RESPONSE RECEIVED ✓", "> SCAN COMPLETE ✓"])}
+        <h2>ผลสแกนจำลอง</h2>
+        <p class="domain-line">${escapeHtml(record.domain)}</p>
+        <dl class="result-grid">
+          ${resultItem("สถานะจำลอง", record.user_status)}
+          ${resultItem("อัตราชนะจำลอง", `${record.win_rate}%`)}
+          ${resultItem("ปรับอัตราชนะ (จำลอง)", record.win_rate_modified)}
+          ${resultItem("เซิร์ฟเวอร์จำลอง", record.api_server)}
+        </dl>
+        ${renderFeatured(settings)}
       </section>`;
 
-    document.getElementById("verifiedButton")?.addEventListener("click", runVerifiedCheck);
+    document.getElementById("featuredButton")?.addEventListener("click", showFeatured);
   } catch (error) {
     console.error(error);
     dynamic.innerHTML = `<div class="divider"></div><div class="alert">[!] ไม่สามารถเชื่อมต่อฐานข้อมูลได้</div>`;
@@ -318,15 +245,8 @@ form.addEventListener("submit", async (event) => {
 
   input.disabled = false;
   button.disabled = false;
-  button.textContent = "SCAN SYSTEM / เริ่มสแกน";
+  button.textContent = (await pageSettings).scanButton;
 });
-
-// System monitor on the initial screen.
-form.insertAdjacentHTML("afterend", `${renderSystemMonitor()}${renderActivity([
-  "> SYSTEM READY ✓",
-  "> DATABASE READY TO CHECK",
-  "> SCAN ENGINE READY ✓"
-])}`);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
